@@ -1,0 +1,30 @@
+# Builds an unsigned .ipa. SideStore signs it with your free Apple ID when it installs it.
+name: Build iOS app
+
+on: workflow_dispatch
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --clean
+      - name: Build
+        run: >
+          xcodebuild -workspace ios/Srpski.xcworkspace -scheme Srpski
+          -configuration Release -sdk iphoneos -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Pack .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Srpski.app Payload/
+          zip -qr Srpski.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Srpski-ipa
+          path: Srpski.ipa
