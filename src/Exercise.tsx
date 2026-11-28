@@ -86,6 +86,7 @@ function NewWord({ ex, onNext }: Props<'newWord'>) {
 
 function Choose({ ex, onAnswer }: Props<'choose'>) {
   const s = useStore();
+  const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => { if (ex.audio) say(ex.audio); }, [ex]);
   const show = (t: string, isSr: boolean, style: object) => (isSr ? <Sr t={t} style={style} /> : <Text style={style}>{t}</Text>);
   return (
@@ -93,11 +94,19 @@ function Choose({ ex, onAnswer }: Props<'choose'>) {
       <Text style={ui.dim}>{ex.q}</Text>
       {!!ex.prompt && show(ex.prompt, ex.promptSr, ui.big)}
       {ex.audio && <AudioButtons text={ex.audio} />}
-      {ex.options.map((o) => (
-        <Pressable key={o} style={ui.option} onPress={() => onAnswer(o === ex.answer, ex.optionsSr ? s.sr(ex.answer) : ex.answer)}>
-          {show(o, ex.optionsSr, ui.optionText)}
-        </Pressable>
-      ))}
+      {ex.options.map((o) => {
+        // After a pick: your pick turns green or red, and the right answer is always shown green.
+        const right = picked !== null && o === ex.answer;
+        const wrong = picked === o && o !== ex.answer;
+        return (
+          <Pressable key={o} disabled={picked !== null}
+            style={({ pressed }) => [ui.option, pressed && { borderColor: C.blue },
+              right && { borderColor: C.good, backgroundColor: C.goodBg }, wrong && { borderColor: C.red, backgroundColor: C.badBg }]}
+            onPress={() => { setPicked(o); onAnswer(o === ex.answer, ex.optionsSr ? s.sr(ex.answer) : ex.answer); }}>
+            {show(o, ex.optionsSr, ui.optionText)}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

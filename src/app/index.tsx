@@ -55,7 +55,7 @@ export default function Home() {
           </View>
         )}
         {next && <Button icon="play" label="Continue learning" onPress={() => router.push(`/lesson/${next.id}`)} />}
-        <Button kind="soft" icon="layers" label={due ? `Review ${due} flashcards` : 'Flashcards done for today'} disabled={!due} onPress={() => router.push('/review')} />
+        <Button kind="soft" icon="layers" label={due ? `Review ${due} flashcards` : Object.keys(s.cards).length ? 'No flashcards due right now' : 'Flashcards start after your first word lesson'} disabled={!due} onPress={() => router.push('/review')} />
         {listen && <Button kind="soft" icon="headphones" label={`Listen again: ${listen.unit.title}`} onPress={() => router.push(`/lesson/${listen.id}`)} />}
       </View>
 
