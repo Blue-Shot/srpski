@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { isOpen, lessons, levels, units } from '../content';
-import { findVoice } from '../lib/speech';
+import { findVoice, testVoice } from '../lib/speech';
 import { useStore } from '../lib/store';
 import { Button, C, Eyebrow, Icon, Pills, Row, ui } from '../ui';
 
@@ -27,9 +27,10 @@ function Stat({ icon, color, value, label }: { icon: 'zap' | 'book-open'; color:
 export default function Home() {
   const s = useStore();
   const [voice, setVoice] = useState('');
+  const [test, setTest] = useState('');
   useEffect(() => {
     findVoice().then((v) =>
-      setVoice(!v ? 'No Serbian voice found. On iPhone: Settings → Accessibility → Spoken Content → Voices → add Serbian (or Croatian).'
+      setVoice(!v ? 'No Serbian voice found. On iPhone: Settings → Accessibility → Read & Speak → Voices → Croatian → download Lana.'
         : `Voice: ${v.name} (${v.lang})`),
     );
   }, []);
@@ -87,6 +88,8 @@ export default function Home() {
           </View>
         )}
         {!!voice && <Text style={ui.dim}>{voice}</Text>}
+        <Button kind="soft" icon="volume-2" label="Test voice" onPress={() => testVoice(setTest)} />
+        {!!test && <Text style={ui.dim}>{test}</Text>}
       </View>
     </ScrollView>
   );
